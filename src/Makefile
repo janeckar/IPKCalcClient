@@ -1,5 +1,7 @@
 # Makefile for ipk1 2023 
 # author Radek Janečka (xjanec34@vutbr.cz)
+OPT=-Wall -std=c99 -Wextra -pedantic -g
+#-Werror
 
-ipkcpc: ipkcpc.o
-	gcc -Wall -std=c99 -Wextra -Werror -pedantic -g -o ipkcpc $^
+all:
+	gcc $(OPT) main.c arg_parse.c arg_parse.h tcp_client.c tcp_client.h udp_client.c udp_client.h -o ipkcpc

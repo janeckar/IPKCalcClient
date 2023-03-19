@@ -1,23 +1,23 @@
+/**
+ * @file arg_parse.c
+ * @author Radek Janečka (xjanec34@stud.fit.vutbr.cz)
+ * @brief Source file of arg_parse.c
+ * @date 2023-3-19
+ * 
+ * Part of school project on VUT-FIT for subject IPK.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include <unistd.h>
+#include <getopt.h>
 #include <string.h>
 #include <limits.h>
-//for socket
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netdb.h> // hostbyname
-
+#include "arg_parse.h"
 
 #define BASE 10
 #define MAX_PORT_NUMBER 65535
-#define BUFFER_SIZE 300
-#define ERROR_HOST_NAME 1
-#define ERROR_PORT 2
-#define ERROR_MODE 3
-#define ERROR_UNKNOWN_ARGUMENT 4
-#define ERROR_MISSING_VALUE 5
 
 bool strtoi(char *str, int *num)
 {
@@ -40,9 +40,8 @@ bool strtoi(char *str, int *num)
     return true;
 }
 
-// verifying host name
 bool is_host_name(char* host_name){
-    size_t length = strlen(host_name);
+    int length = strlen(host_name);
     char buffer[10];
     int j = 0; // indexing in buffer
     for(int i=0; i < length; i++){
@@ -91,9 +90,9 @@ bool is_port_number(char* port_str){
     return false;
 }
 
-void parse_args(char **host_name, int *port, bool *mode_tcp, int argc, char *argv[]){
+void parse_args(char **host_name, int *port, bool *mode_tcp, int argc, char *const argv[]){
     int opt;
-    char *optstring = ":h:p:m:";
+    const char *optstring = ":h:p:m:";
     while((opt = getopt(argc, argv, optstring)) != -1) 
     { 
         switch(opt) 
@@ -101,7 +100,7 @@ void parse_args(char **host_name, int *port, bool *mode_tcp, int argc, char *arg
             case 'p':
                 if(!is_port_number(optarg)){
                     fprintf(stderr, "Port number is not in range 1-65535!\n");
-                    exit(ERROR_PORT);
+                    exit(EXIT_FAILURE);
                 }
                 strtoi(optarg, port);
                 break;
@@ -114,36 +113,26 @@ void parse_args(char **host_name, int *port, bool *mode_tcp, int argc, char *arg
                 }
                 else{
                     fprintf(stderr, "This protocol is not supported %s.\n", optarg);
-                    exit(ERROR_MODE);
+                    exit(EXIT_FAILURE);
                 }
                 break; 
             case 'h':
                 if(!is_host_name(optarg)){
                     fprintf(stderr, "Host name should be in IPv4 format!\n");
-                    exit(ERROR_HOST_NAME);
+                    exit(EXIT_FAILURE);
                 }
                 *host_name = optarg;
                 break; 
             case ':': 
                 printf("Option needs a value\n");
                 printf("Usage: ipkcpc -h <host> -p <port> -m <mode>\n");
-                exit(ERROR_MISSING_VALUE);
+                exit(EXIT_FAILURE);
                 break;
             case '?': 
                 printf("Unknown option: %c\n", optopt);
                 printf("Usage: ipkcpc -h <host> -p <port> -m <mode>\n");
-                exit(ERROR_UNKNOWN_ARGUMENT);
+                exit(EXIT_FAILURE);
                 break; 
         } 
     }
-}
-
-int main(int argc, char *argv[]){
-    char* server_hostname = "0.0.0.0";
-    int port = 2023;
-    bool mode_tcp = true; // for TCP ... true, UDP ... false
-    
-    parse_args(&server_hostname, &port, &mode_tcp, argc, argv);
-      
-    return 0;
 }
