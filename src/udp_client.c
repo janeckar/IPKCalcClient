@@ -15,6 +15,7 @@
 #include <netdb.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include <errno.h>
 #include "udp_client.h"
 
 #define BUFSIZE 512
@@ -61,7 +62,10 @@ void udp_client(char *server_hostname, int port_number){
     struct sockaddr_in server_address;
     char buffer[BUFSIZE];
     char msg[BUFSIZE];
-    
+    struct timeval tv = {
+    .tv_sec = 2
+    };
+
     /* Aquiring address of server with help of DNS*/
     server = gethostbyname(server_hostname);
     if (server == NULL || h_errno != 0) {
@@ -81,24 +85,40 @@ void udp_client(char *server_hostname, int port_number){
         fprintf(stderr, "Socket could not be created.\n");
         exit(EXIT_FAILURE);
     }
+    
+    if(setsockopt(client_socket, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) < 0){
+        fprintf(stderr, "Setting the timeout failed!\n");
+        exit(EXIT_FAILURE);
+    }
 
     while(1){
-        /* nacteni zpravy od uzivatele */
+        /* processing input from stdin */
         bzero(buffer, BUFSIZE);
         bzero(msg, BUFSIZE);
         fgets(msg, BUFSIZE, stdin);
         write_buf(buffer, msg);
 
-        /* odeslani zpravy na server */
+        /* send message to server */
         serverlen = sizeof(server_address);
         bytestx = sendto(client_socket, buffer, len_buf(buffer), 0, (struct sockaddr *) &server_address, serverlen);
-        if (bytestx < 0) 
-        perror("ERROR: sendto");
+        if (bytestx < 0){ 
+            fprintf(stderr, "Function sendto failed!\n");
         
-        /* prijeti odpovedi a jeji vypsani */
+        }
+        
+        /* receiving of message and its printing */
         bytesrx = recvfrom(client_socket, buffer, BUFSIZE, 0, (struct sockaddr *) &server_address, &serverlen);
-        if (bytesrx < 0) 
-        perror("ERROR: recvfrom");
-        print_response_buf(buffer);
+        if (bytesrx < 0){
+            if(errno == EAGAIN || errno == EWOULDBLOCK){
+                fprintf(stderr, "Timeout.\n");
+            }
+            else{
+                fprintf(stderr, "Function recvfrom failed!\n");
+                exit(EXIT_FAILURE);
+            }
+        }
+        else{
+            print_response_buf(buffer);
+        }
     }
 }
