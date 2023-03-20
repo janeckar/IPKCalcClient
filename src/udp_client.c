@@ -19,6 +19,7 @@
 
 #define BUFSIZE 512
 #define REQUEST_PAYLOAD_START_POS 2
+#define RESPONSE_STATUS_POS 1
 #define RESPONSE_PAYLOAD_LEN_POS 2
 #define RESPONSE_PAYLOAD_START_POS 3
 
@@ -56,10 +57,10 @@ void write_buf(char *buffer, char* msg){
 void udp_client(char *server_hostname, int port_number){
     int client_socket, bytestx, bytesrx;
     socklen_t serverlen;
-    //const char *server_hostname;
     struct hostent *server;
     struct sockaddr_in server_address;
     char buffer[BUFSIZE];
+    char msg[BUFSIZE];
     
     /* Aquiring address of server with help of DNS*/
     server = gethostbyname(server_hostname);
