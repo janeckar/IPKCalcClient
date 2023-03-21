@@ -55,7 +55,6 @@ void write_buf(char *buffer, char* msg){
     }
 }
 
-
 void udp_client(char *server_hostname, int port_number){
     int client_socket, bytestx, bytesrx;
     socklen_t serverlen;

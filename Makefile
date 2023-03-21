@@ -1,7 +1,12 @@
 # Makefile for ipk1 2023 
 # author Radek Janečka (xjanec34@vutbr.cz)
+<<<<<<< HEAD:Makefile
 OPT=
 #-Werror -std=c99 -Wall -Wextra -pedantic
+=======
+OPT=-Wall -Wextra -pedantic -g
+#-Werror -std=c99
+>>>>>>> main:src/Makefile
 
 all:
 	cd src/ && \
