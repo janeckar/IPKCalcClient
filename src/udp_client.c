@@ -66,6 +66,7 @@ void udp_client(char *server_hostname, int port_number){
     .tv_sec = 2
     };
 
+    ///////////Start: Used code from IPK repository Stubs/cpp/DemoUdp/client.c
     /* Aquiring address of server with help of DNS*/
     server = gethostbyname(server_hostname);
     if (server == NULL || h_errno != 0) {
@@ -85,7 +86,8 @@ void udp_client(char *server_hostname, int port_number){
         fprintf(stderr, "Socket could not be created.\n");
         exit(EXIT_FAILURE);
     }
-    
+    ///////////End: Used code from IPK repository Stubs/cpp/DemoUdp/client.c
+
     if(setsockopt(client_socket, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) < 0){
         fprintf(stderr, "Setting the timeout failed!\n");
         exit(EXIT_FAILURE);
