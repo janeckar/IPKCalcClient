@@ -7,13 +7,56 @@
  * Part of school project on VUT-FIT for subject IPK.
  */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <errno.h>
 #include "udp_client.h"
 
+#define BUFSIZE 512
+#define REQUEST_PAYLOAD_START_POS 2
+#define RESPONSE_STATUS_POS 1
+#define RESPONSE_PAYLOAD_LEN_POS 2
+#define RESPONSE_PAYLOAD_START_POS 3
+
+int len_buf(char *buffer){
+    int len = 2;
+    for(; buffer[len] != '\0'; len++){}
+    return len;
+}
+
+void print_response_buf(char *buffer){
+    if(buffer[RESPONSE_STATUS_POS] == 0){
+        printf("OK:");
+    }
+    else if(buffer[RESPONSE_STATUS_POS] == 1){
+        printf("ERR:");
+    }
+    else{
+        fprintf(stderr, "Invalid response status %d\n", buffer[RESPONSE_STATUS_POS]);
+        exit(EXIT_FAILURE);
+    }
+    for(int i = RESPONSE_PAYLOAD_START_POS; i < buffer[RESPONSE_PAYLOAD_LEN_POS]+RESPONSE_PAYLOAD_START_POS; i++){
+        printf("%c", buffer[i]);
+    }
+    printf("\n");
+}
+
+void write_buf(char *buffer, char* msg){
+    buffer[0] = '\0';
+    buffer[1] = strlen(msg);
+    for(int i = 0; msg[i] != '\0'; i++){
+        buffer[i+REQUEST_PAYLOAD_START_POS] = msg[i];
+    }
+}
+
+
 void udp_client(char *server_hostname, int port_number){
-<<<<<<< Updated upstream
-    (void) server_hostname;
-    (void) port_number;
-=======
     int client_socket, bytestx, bytesrx;
     socklen_t serverlen;
     struct hostent *server;
@@ -81,5 +124,4 @@ void udp_client(char *server_hostname, int port_number){
             print_response_buf(buffer);
         }
     }
->>>>>>> Stashed changes
 }

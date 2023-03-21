@@ -17,6 +17,8 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <unistd.h>
+#include <signal.h>
+#include <errno.h>
 #include "tcp_client.h"
 
 #define BUFSIZETCP 1024
@@ -42,6 +44,18 @@ void my_print(char* str){
         printf("%c", str[i]);
     }
     printf("\n");
+}
+
+void write_buf_tcp(char* buf, const char* msg){
+    bzero(buf, BUFSIZETCP);
+    for(int i=0; msg[i] != '\0'; i++){
+        buf[i] = msg[i];
+    }
+}
+
+void sigintHandler(int sig_num)
+{
+    signal(SIGINT, sigintHandler);   
 }
 
 void tcp_client(char *server_hostname, int port_number){
@@ -77,9 +91,17 @@ void tcp_client(char *server_hostname, int port_number){
 		fprintf(stderr ,"Client could not connect to sever!\n");
 		exit(EXIT_FAILURE);        
     }
+
+    signal(SIGINT, sigintHandler);
+
     while(1){
-        bzero(msg, BUFSIZETCP);
-        fgets(msg, BUFSIZETCP, stdin);
+        if(errno == SIGINT){
+            write_buf_tcp(msg, "BYE");
+        }
+        else{
+            bzero(msg, BUFSIZETCP);
+            fgets(msg, BUFSIZETCP, stdin);
+        }
 
         /* send message to server */
         bytestx = send(client_socket, msg, strlen(msg), 0);
